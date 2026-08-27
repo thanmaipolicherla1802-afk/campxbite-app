@@ -1,0 +1,6 @@
+import {useEffect,useState} from "react"; import api from "../api";
+export default function CanteenDashboard(){const user=JSON.parse(localStorage.getItem("user")||"null"),[orders,setOrders]=useState([]),[err,setErr]=useState("");
+async function load(){try{const r=await api.get("/orders/all");setOrders(r.data)}catch(e){setErr(e.response?.data?.message||"Only canteen/admin users can access this page.")}}
+useEffect(()=>{load()},[]);
+async function status(id,status){await api.patch(`/orders/${id}/status`,{status});load()}
+return <section><div className="title"><h2>Canteen Dashboard 👨‍🍳</h2><p>Manage incoming campus orders.</p></div>{err&&<div className="alert">{err}</div>}<div className="orders">{orders.map(o=><div className="order" key={o.id}><div><b>Order #{o.id}</b><p>Student: {o.student_name}</p><p>Pickup: {o.pickup_time}</p><p>Total: ₹{o.total_amount}</p></div><div><span className="status">{o.order_status}</span><div className="actions">{["accepted","preparing","ready","completed"].map(s=><button key={s} className="btn small" onClick={()=>status(o.id,s)}>{s}</button>)}</div></div></div>)}</div></section>}
